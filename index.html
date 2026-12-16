@@ -1,0 +1,652 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Side Quests | Blockchain Lab</title>
+
+<style>
+:root {
+  --bg: #0b1020;
+  --panel: #121a2d;
+  --line: #2a3855;
+  --text: #edf3ff;
+  --muted: #91a2c2;
+  --cyan: #65e6df;
+  --green: #73e0a1;
+  --red: #ff7d91;
+  --purple: #a99bff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 15% 0%, #1b2850, transparent 45%), var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 30px 20px 60px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 55px;
+}
+
+.logo {
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--cyan); }
+
+.tag {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero { max-width: 750px; }
+
+.eyebrow {
+  color: var(--cyan);
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.05;
+  margin: 15px 0;
+}
+
+.hero p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 30px 0;
+}
+
+.stat, .panel, .block {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.stat { padding: 18px; }
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.stat strong { font-size: 24px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.panel { padding: 20px; }
+
+h2 { font-size: 18px; }
+
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.chain {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 15px;
+}
+
+.block {
+  min-width: 230px;
+  padding: 15px;
+  position: relative;
+}
+
+.block:after {
+  content: "→";
+  position: absolute;
+  right: -17px;
+  top: 45%;
+  color: var(--purple);
+  font-size: 20px;
+}
+
+.block:last-child:after { display: none; }
+
+.block-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.pill {
+  color: var(--cyan);
+  font-size: 10px;
+}
+
+.field { margin: 12px 0; }
+
+.field label {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.hash {
+  background: #080e1c;
+  padding: 9px;
+  border-radius: 8px;
+  font: 11px monospace;
+  overflow-wrap: anywhere;
+  color: #b5c6e8;
+}
+
+.data {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  background: #080e1c;
+  border: 1px solid var(--line);
+  color: white;
+  border-radius: 9px;
+  margin: 8px 0;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: var(--cyan);
+  color: #07131d;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 4px 3px 4px 0;
+}
+
+button.secondary {
+  background: #24314c;
+  color: white;
+}
+
+button.danger {
+  background: #482433;
+  color: #ffb2bf;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.status {
+  margin-top: 15px;
+  padding: 12px;
+  background: #080e1c;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--green);
+}
+
+.status.bad { color: var(--red); }
+
+.explain {
+  background: #17223a;
+  padding: 15px;
+  border-radius: 10px;
+  color: #c3d0e8;
+  font-size: 13px;
+  margin-top: 15px;
+  line-height: 1.7;
+}
+
+.explain b { color: var(--cyan); }
+
+.log {
+  font: 12px monospace;
+  color: var(--muted);
+  white-space: pre-wrap;
+  max-height: 150px;
+  overflow: auto;
+}
+
+@media(max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 480px) {
+  .stats { gap: 6px; }
+  .stat { padding: 10px; }
+  .stat strong { font-size: 18px; }
+  .tag { display: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">SIDE <span>QUESTS</span> / LAB 001</div>
+  <div class="tag">BREAK THINGS. LEARN THINGS.</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">INTERACTIVE LEARNING PLAYGROUND</div>
+  <h1>How does a blockchain <span style="color:var(--cyan)">actually</span> work?</h1>
+  <p>
+    Build blocks. Generate hashes. Mine them.
+    Change old data and discover why blockchains
+    are designed to be tamper-evident.
+  </p>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <small>Blocks</small>
+    <strong id="count">1</strong>
+  </div>
+  <div class="stat">
+    <small>Difficulty</small>
+    <strong id="difficultyValue">2 zeros</strong>
+  </div>
+  <div class="stat">
+    <small>Integrity</small>
+    <strong id="integrity">Valid ✓</strong>
+  </div>
+</section>
+
+<div class="layout">
+
+<main class="panel">
+  <h2>Your blockchain</h2>
+  <p class="sub">Every block connects to the previous block.</p>
+
+  <div class="chain" id="chain"></div>
+
+  <div class="explain">
+    <b>What's happening?</b><br>
+    Block 2 stores Block 1's hash as its previous hash.
+    Change Block 1's data and its hash changes.
+    Block 2's stored link will no longer match.
+  </div>
+</main>
+
+<aside class="panel">
+  <h2>Experiment controls</h2>
+  <p class="sub">Your personal blockchain sandbox.</p>
+
+  <label>Block data</label>
+  <input id="blockData" value="Hello blockchain!">
+
+  <button id="addBtn">⛏ Mine block</button>
+
+  <div style="margin-top:20px">
+    <label>Mining difficulty</label>
+    <input id="difficulty" type="range" min="1" max="4" value="2">
+    <small id="difficultyLabel">2 leading zeros</small>
+  </div>
+
+  <div style="margin-top:20px">
+    <button class="secondary" id="validateBtn">Validate chain</button>
+    <button class="danger" id="tamperBtn">Tamper with block</button>
+    <button class="secondary" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="status" id="status">
+    ✓ Genesis block created.
+  </div>
+
+  <h2 style="margin-top:25px">Activity log</h2>
+  <div class="log" id="log">[ready] Blockchain initialized.</div>
+</aside>
+
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let chain = [];
+let busy = false;
+
+const encoder = new TextEncoder();
+
+// SHA-256 using browser Web Crypto API
+async function sha256(text) {
+  const data = encoder.encode(text);
+
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return [...new Uint8Array(hash)]
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// Block information becomes the hash input
+function payload(block) {
+  return JSON.stringify([
+    block.index,
+    block.timestamp,
+    block.previousHash,
+    block.data,
+    block.nonce
+  ]);
+}
+
+async function calculateHash(block) {
+  return sha256(payload(block));
+}
+
+// Create a block
+async function makeBlock(index, data, previousHash) {
+  const block = {
+    index,
+    timestamp: Date.now(),
+    previousHash,
+    data,
+    nonce: 0,
+    hash: ""
+  };
+
+  block.hash = await calculateHash(block);
+
+  return block;
+}
+
+// Proof of work
+async function mine(block, difficulty) {
+  const target = "0".repeat(difficulty);
+
+  while (!block.hash.startsWith(target)) {
+    block.nonce++;
+
+    block.hash = await calculateHash(block);
+
+    if (block.nonce % 500 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+
+  return block;
+}
+
+// Validate blockchain
+async function validate() {
+
+  for (let i = 0; i < chain.length; i++) {
+
+    const block = chain[i];
+
+    const recalculated = await calculateHash(block);
+
+    if (block.hash !== recalculated) {
+      return {
+        valid: false,
+        message: `Block ${i} has been modified!`
+      };
+    }
+
+    if (i > 0 &&
+        block.previousHash !== chain[i - 1].hash) {
+
+      return {
+        valid: false,
+        message: `Block ${i} has an invalid previous hash!`
+      };
+    }
+
+    if (i === 0 && block.previousHash !== "0") {
+      return {
+        valid: false,
+        message: "Genesis block is invalid."
+      };
+    }
+  }
+
+  return {
+    valid: true,
+    message: "All blocks are valid!"
+  };
+}
+
+// Render blocks
+function render() {
+
+  $("count").textContent = chain.length;
+
+  $("chain").replaceChildren();
+
+  chain.forEach((block, i) => {
+
+    const card = document.createElement("article");
+    card.className = "block";
+
+    const title = document.createElement("div");
+    title.className = "block-title";
+
+    const number = document.createElement("span");
+    number.textContent = `Block #${block.index}`;
+
+    const badge = document.createElement("span");
+    badge.className = "pill";
+    badge.textContent = i === 0 ? "GENESIS" : "MINED";
+
+    title.append(number, badge);
+    card.append(title);
+
+    const fields = [
+      ["Data", block.data, false],
+      ["Previous hash",
+        i === 0 ? "0" : block.previousHash, true],
+      ["Current hash", block.hash, true],
+      ["Nonce", block.nonce.toLocaleString(), false]
+    ];
+
+    fields.forEach(([label, value, isHash]) => {
+
+      const field = document.createElement("div");
+      field.className = "field";
+
+      const heading = document.createElement("label");
+      heading.textContent = label;
+
+      const content = document.createElement("div");
+      content.className = isHash ? "hash" : "data";
+      content.textContent = value;
+
+      field.append(heading, content);
+      card.append(field);
+    });
+
+    $("chain").append(card);
+  });
+}
+
+function log(message) {
+  $("log").textContent += "\n" + message;
+}
+
+function setStatus(message, bad = false) {
+  $("status").textContent = message;
+  $("status").className = bad ? "status bad" : "status";
+}
+
+async function refreshIntegrity() {
+  const result = await validate();
+
+  $("integrity").textContent =
+    result.valid ? "Valid ✓" : "Broken ✕";
+
+  $("integrity").style.color =
+    result.valid ? "var(--green)" : "var(--red)";
+
+  return result;
+}
+
+// Initialize blockchain
+async function init() {
+  chain = [
+    await makeBlock(0, "Genesis Block", "0")
+  ];
+
+  render();
+  await refreshIntegrity();
+
+  log("Created genesis block.");
+}
+
+// Difficulty control
+$("difficulty").addEventListener("input", e => {
+
+  const value = e.target.value;
+
+  $("difficultyLabel").textContent =
+    value + " leading zeros";
+
+  $("difficultyValue").textContent =
+    value + " zeros";
+});
+
+// Add and mine block
+$("addBtn").addEventListener("click", async () => {
+
+  if (busy) return;
+
+  const data = $("blockData").value.trim();
+
+  if (!data) {
+    setStatus("Enter some block data first.", true);
+    return;
+  }
+
+  busy = true;
+  $("addBtn").disabled = true;
+
+  setStatus("Mining... searching for a valid hash.");
+
+  try {
+
+    const previous = chain[chain.length - 1];
+
+    const block = await makeBlock(
+      chain.length,
+      data,
+      previous.hash
+    );
+
+    await mine(block, Number($("difficulty").value));
+
+    chain.push(block);
+
+    render();
+    await refreshIntegrity();
+
+    setStatus(
+      `✓ Block mined! Attempts: ${block.nonce.toLocaleString()}`
+    );
+
+    log(
+      `Mined Block #${block.index}. Hash: ${block.hash}`
+    );
+
+    $("blockData").value = "";
+
+  } catch (error) {
+
+    setStatus(error.message, true);
+
+  } finally {
+
+    busy = false;
+    $("addBtn").disabled = false;
+  }
+});
+
+// Validate
+$("validateBtn").addEventListener("click", async () => {
+
+  const result = await validate();
+
+  await refreshIntegrity();
+
+  setStatus(
+    result.message,
+    !result.valid
+  );
+
+  log(result.message);
+});
+
+// Tamper with latest block
+$("tamperBtn").addEventListener("click", async () => {
+
+  if (chain.length < 2) {
+    setStatus("Mine another block first!", true);
+    return;
+  }
+
+  const block = chain[chain.length - 1];
+
+  block.data += " [TAMPERED]";
+
+  render();
+
+  await refreshIntegrity();
+
+  setStatus(
+    "Block changed! Its stored hash no longer matches.",
+    true
+  );
+
+  log(`Tampered with Block #${block.index}`);
+});
+
+// Reset
+$("resetBtn").addEventListener("click", async () => {
+
+  if (busy) return;
+
+  $("log").textContent = "[reset]";
+
+  await init();
+
+  setStatus("Fresh blockchain created.");
+});
+
+init();
+</script>
+
+</body>
+</html>
